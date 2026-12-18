@@ -1,0 +1,19 @@
+[project]
+name = "multi-tenant-ai-service"
+version = "1.0.0"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["S101", "B008", "S608"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106"]
+"app/config.py" = ["S105"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

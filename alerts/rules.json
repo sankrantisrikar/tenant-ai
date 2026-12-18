@@ -1,0 +1,13 @@
+{
+  "_note": "Thresholds are starting points chosen by the author. Tune them against real traffic.",
+  "window_minutes": 5,
+  "min_requests": 20,
+  "rules": [
+    {"name": "HighErrorRate", "metric": "error_rate_5xx", "op": ">", "threshold": 0.01,
+     "severity": "page", "summary": "More than 1% of requests returned a 5xx status."},
+    {"name": "HighP95Latency", "metric": "p95_latency_ms", "op": ">", "threshold": 500,
+     "severity": "page", "summary": "95th percentile latency is above 500 ms."},
+    {"name": "HighRateLimitedShare", "metric": "rate_limited_share", "op": ">", "threshold": 0.2,
+     "severity": "ticket", "summary": "More than 20% of requests were rejected with 429."}
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "tool": "locust",
+  "model": "stub (deterministic, offline, no network call)",
+  "users": 16,
+  "duration_seconds": 60.0,
+  "requests": 11664,
+  "failures": 0,
+  "requests_per_second": 194.3,
+  "p50_latency_ms": 78,
+  "p95_latency_ms": 130,
+  "p99_latency_ms": 160,
+  "error_rate": 0.0,
+  "per_route": {
+    "/v1/ask": {
+      "requests": 3161,
+      "failures": 0,
+      "p50_ms": 82,
+      "p95_ms": 120
+    },
+    "/v1/documents": {
+      "requests": 3186,
+      "failures": 0,
+      "p50_ms": 81,
+      "p95_ms": 140
+    },
+    "/v1/documents/{doc_id}": {
+      "requests": 2144,
+      "failures": 0,
+      "p50_ms": 64,
+      "p95_ms": 93
+    },
+    "/v1/summarize": {
+      "requests": 2125,
+      "failures": 0,
+      "p50_ms": 82,
+      "p95_ms": 120
+    },
+    "POST /v1/documents": {
+      "requests": 1048,
+      "failures": 0,
+      "p50_ms": 85,
+      "p95_ms": 120
+    }
+  },
+  "hardware": {
+    "cpu_cores": 2,
+    "cpu_model": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39"
+  },
+  "notes": "One uvicorn worker. Locust ran on the same machine and shared its CPU cores. SQLite (WAL) on local disk. Default console trace exporter, output sent to a file. Rate limit raised to avoid 429s."
+}

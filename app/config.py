@@ -1,0 +1,54 @@
+"""Settings read from environment variables. One place, no hidden defaults elsewhere."""
+from __future__ import annotations
+
+import json
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DEV_KEY = "dev:dev-only-signing-key-change-me-0123456789"  # local use only
+
+
+def _parse_keys(raw: str) -> dict[str, str]:
+    """'kid1:secret1,kid2:secret2' -> {kid: secret}. The first key signs new tokens."""
+    keys: dict[str, str] = {}
+    for part in raw.split(","):
+        kid, _, secret = part.strip().partition(":")
+        if kid and secret:
+            keys[kid] = secret
+    if not keys:
+        raise ValueError("JWT_SIGNING_KEYS must look like 'kid:secret[,kid2:secret2]'")
+    return keys
+
+
+@dataclass
+class Settings:
+    db_path: str = field(default_factory=lambda: os.getenv("DB_PATH", str(ROOT / "service.db")))
+    signing_keys: dict[str, str] = field(
+        default_factory=lambda: _parse_keys(os.getenv("JWT_SIGNING_KEYS", DEV_KEY))
+    )
+    jwt_issuer: str = field(default_factory=lambda: os.getenv("JWT_ISSUER", "mtai-local"))
+    jwt_audience: str = field(default_factory=lambda: os.getenv("JWT_AUDIENCE", "mtai-api"))
+    model_provider: str = field(default_factory=lambda: os.getenv("MODEL_PROVIDER", "stub"))
+    model_name: str = field(default_factory=lambda: os.getenv("MODEL", "claude-haiku-5-5"))
+    rate_limit_per_minute: int = field(
+        default_factory=lambda: int(os.getenv("RATE_LIMIT_PER_MINUTE", "120"))
+    )
+    rate_limit_burst: int = field(default_factory=lambda: int(os.getenv("RATE_LIMIT_BURST", "30")))
+    max_context_docs: int = field(default_factory=lambda: int(os.getenv("MAX_CONTEXT_DOCS", "20")))
+    traces_exporter: str = field(
+        default_factory=lambda: os.getenv("OTEL_TRACES_EXPORTER", "console")
+    )
+    prices_path: str = field(
+        default_factory=lambda: os.getenv("PRICES_PATH", str(ROOT / "config" / "prices.json"))
+    )
+
+    @property
+    def active_kid(self) -> str:
+        return next(iter(self.signing_keys))
+
+
+def load_prices(path: str) -> dict[str, dict[str, float]]:
+    """Prices per million tokens, keyed by model name. Values are owner-supplied."""
+    return json.loads(Path(path).read_text())["models"]

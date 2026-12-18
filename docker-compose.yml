@@ -1,0 +1,30 @@
+# NOT RUN HERE: no Docker daemon was available when this repository was written.
+#
+# The service still stores data in SQLite (volume "appdata"). The Postgres
+# container exists so the row-level-security schema in sql/postgres_rls.sql can
+# be loaded and tried by hand. The service does not connect to it yet.
+services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      JWT_SIGNING_KEYS: ${JWT_SIGNING_KEYS:?set JWT_SIGNING_KEYS in .env}
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-stub}
+      MODEL: ${MODEL:-claude-haiku-5-5}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OTEL_TRACES_EXPORTER: ${OTEL_TRACES_EXPORTER:-console}
+    volumes: ["appdata:/data"]
+    depends_on: [postgres]
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: mtai
+      POSTGRES_USER: mtai_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/postgres_rls.sql:/docker-entrypoint-initdb.d/01_rls.sql:ro
+    ports: ["5432:5432"]
+volumes:
+  appdata:
+  pgdata:
