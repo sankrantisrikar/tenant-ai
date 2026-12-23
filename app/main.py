@@ -5,21 +5,24 @@ tenant_id taken from the verified token.
 """
 from __future__ import annotations
 
+import hmac
 import time
 import uuid
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
+from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse
 from opentelemetry.sdk.trace.export import SpanExporter
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field
 
 from . import db, guardrails
 from .auth import Principal, get_principal, require_role
 from .config import Settings, load_prices
-from .db import TenantRepository
+from .db import Database, DatabaseUnavailable, TenantRepository
 from .llm import ModelClient, make_model
 from .masking import Masker
 from .metering import cost_rows
@@ -27,9 +30,18 @@ from .observability import Metrics, log, make_tracer, request_id_var, setup_logg
 from .ratelimit import TenantRateLimiter
 
 
+def _storable(text: str) -> str:
+    if not db.is_storable(text):
+        raise ValueError("text contains a NUL character or an unpaired surrogate")
+    return text
+
+
+Text = Annotated[str, AfterValidator(_storable)]
+
+
 class DocumentIn(BaseModel):
-    title: str = Field(min_length=1, max_length=200)
-    content: str = Field(min_length=1, max_length=20_000)
+    title: Text = Field(min_length=1, max_length=200)
+    content: Text = Field(min_length=1, max_length=20_000)
 
 
 class SummarizeIn(BaseModel):
@@ -37,15 +49,11 @@ class SummarizeIn(BaseModel):
 
 
 class AskIn(SummarizeIn):
-    question: str = Field(min_length=1, max_length=1000)
+    question: Text = Field(min_length=1, max_length=1000)
 
 
-def get_repo(request: Request, principal: Principal = Depends(get_principal)):
-    conn = db.connect(request.app.state.settings.db_path)
-    try:
-        yield TenantRepository(conn, principal.tenant_id)
-    finally:
-        conn.close()
+def get_repo(request: Request, principal: Principal = Depends(get_principal)) -> TenantRepository:
+    return TenantRepository(request.app.state.database, principal.tenant_id)
 
 
 def _run_ai(request: Request, repo: TenantRepository, document_ids: list[str] | None,
@@ -89,31 +97,39 @@ def _run_ai(request: Request, repo: TenantRepository, document_ids: list[str] | 
 
 
 def create_app(settings: Settings | None = None, model: ModelClient | None = None,
-               span_exporter: SpanExporter | None = None) -> FastAPI:
+               span_exporter: SpanExporter | None = None, database: Database | None = None) -> FastAPI:
     settings = settings or Settings()
     setup_logging()
-    db.init_db(settings.db_path)
+    if settings.uses_dev_key and not settings.allow_dev_key:
+        raise RuntimeError("JWT_SIGNING_KEYS is not set, so tokens would be signed with the key published in "
+                           "this repository. Set a secret, or ALLOW_DEV_KEY=1 for local use only.")
+    database = database or db.open_database(settings)
     tracer, trace_provider = make_tracer(settings.traces_exporter, span_exporter)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
         yield
         trace_provider.shutdown()  # flush buffered spans on exit
+        database.close()
 
     app = FastAPI(title="Multi-tenant AI service", version="1.0.0", lifespan=lifespan)
     app.state.settings = settings
-    app.state.model = model or make_model(settings.model_provider, settings.model_name)
+    app.state.database = database
+    app.state.model = model or make_model(
+        settings.model_provider, settings.model_name, settings.stub_latency_ms)
     app.state.limiter = TenantRateLimiter(settings.rate_limit_per_minute, settings.rate_limit_burst)
     app.state.metrics = Metrics()
     app.state.tracer = tracer
     app.state.prices = load_prices(settings.prices_path)
 
     def record_usage(principal: Principal, **row) -> None:
-        conn = db.connect(settings.db_path)
         try:
-            TenantRepository(conn, principal.tenant_id).record_usage(user_id=principal.user_id, **row)
-        finally:
-            conn.close()
+            TenantRepository(database, principal.tenant_id).record_usage(user_id=principal.user_id, **row)
+        except DatabaseUnavailable:
+            # The answer is ready, so return it. The row goes to the log so finance can add it later.
+            app.state.metrics.event("usage_row_lost")
+            log.error("usage row not saved", extra={"usage_row": {
+                "tenant_id": principal.tenant_id, "user_id": principal.user_id, **row}})
 
     @app.middleware("http")
     async def observe(request: Request, call_next):
@@ -152,12 +168,29 @@ def create_app(settings: Settings | None = None, model: ModelClient | None = Non
         request_id_var.reset(token)
         return response
 
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(_: Request, error: RequestValidationError):
+        """FastAPI's default answer repeats the input. That fails for text that is not valid
+        Unicode, and it would copy sensitive values into client logs."""
+        problems = [{"loc": e["loc"], "msg": e["msg"], "type": e["type"]} for e in error.errors()]
+        return JSONResponse({"detail": problems}, status_code=422)
+
+    @app.exception_handler(DatabaseUnavailable)
+    async def database_unavailable(_: Request, error: DatabaseUnavailable):
+        log.error("database unavailable", extra={"cause": str(error)})
+        return JSONResponse({"detail": "database unavailable"}, status_code=503, headers={"Retry-After": "5"})
+
     @app.get("/healthz")
     def healthz():
         return {"status": "ok"}
 
     @app.get("/metrics", response_class=PlainTextResponse)
-    def metrics():
+    def metrics(authorization: str = Header(default="")):
+        """Service-wide counters, for the operator's monitoring. Tenant tokens do not open it."""
+        if not settings.metrics_token:
+            raise HTTPException(404, "metrics are switched off: set METRICS_TOKEN")
+        if not hmac.compare_digest(authorization.encode(), f"Bearer {settings.metrics_token}".encode()):
+            raise HTTPException(401, "invalid metrics token", headers={"WWW-Authenticate": "Bearer"})
         return app.state.metrics.render()
 
     @app.post("/v1/documents", status_code=201)
@@ -203,8 +236,9 @@ def create_app(settings: Settings | None = None, model: ModelClient | None = Non
         month = month or datetime.now(UTC).strftime("%Y-%m")
         rows = cost_rows(repo.usage_by_model(month), app.state.prices)
         return {"tenant_id": repo.tenant_id, "month": month, "rows": rows,
-                "total_cost": round(sum(r["cost"] for r in rows), 6),
-                "price_note": "Prices are placeholders from config/prices.json, not vendor prices."}
+                "total_cost": round(sum(r["cost"] for r in rows), 6), "cost_estimated": True,
+                "price_note": "Estimated cost. Prices are placeholders from config/prices.json, "
+                              "not vendor prices."}
 
     return app
 

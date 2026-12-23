@@ -1,0 +1,11 @@
+# Direct dependencies. "make lock" turns this into requirements.txt with every version pinned.
+fastapi==0.168.1
+uvicorn==0.54.0
+PyJWT==2.15.0
+pydantic==2.13.5
+opentelemetry-api==1.46.2
+opentelemetry-sdk==1.46.2
+opentelemetry-exporter-otlp-proto-http==1.46.2
+anthropic==2.22.0
+psycopg[binary]==3.3.11
+psycopg-pool==3.3.4

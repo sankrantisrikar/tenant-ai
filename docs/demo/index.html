@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="demo-mode" content="replay">
+<title>Tenant AI: two tenants, one service</title>
+<meta name="description" content="Watch one tenant ask for another tenant's note and flood the service, and see which layer refuses.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p id="replay" class="replay-notice" hidden></p>
+<header class="top">
+  <h1><img src="icon.svg" alt="" width="28" height="28"> Tenant AI</h1>
+  <p id="setup" class="soft">Starting</p>
+</header>
+<section class="guide" aria-labelledby="guide-title">
+  <p id="guide-count" class="count">Step 1 of 7</p>
+  <div aria-live="polite">
+    <h2 id="guide-title">Loading the demo</h2>
+    <p id="guide-text">Creating notes for two invented companies.</p>
+  </div>
+  <button id="next" class="button main" disabled>Please wait</button>
+</section>
+<p id="problem" class="problem" role="alert" hidden></p>
+<main>
+  <div id="stage" class="stage" hidden>
+    <article id="alder" class="tenant" aria-label="Alder"></article>
+    <section id="centre" class="centre" aria-label="What happened"></section>
+    <article id="birch" class="tenant" aria-label="Birch"></article>
+  </div>
+  <section id="measured" class="measured" aria-label="Measurements" hidden></section>
+  <form id="try" class="try" hidden>
+    <h2>Try it yourself</h2>
+    <label>Act as
+      <select id="who"><option value="alder">Alder</option><option value="birch">Birch</option></select>
+    </label>
+    <button class="button" value="ask">Ask a question</button>
+    <button class="button" value="peek">Ask for the other tenant's note</button>
+    <button class="button" value="flood">Send 40 requests</button>
+    <p id="try-note" class="soft"></p>
+  </form>
+</main>
+<script src="app.js" type="module"></script>
+</body>
+</html>

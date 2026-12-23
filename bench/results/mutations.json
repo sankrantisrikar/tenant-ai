@@ -1,0 +1,110 @@
+{
+  "machine": {
+    "date": "2026-12-23T19:09:22+00:00",
+    "commit": "354bd27",
+    "uncommitted_code": false,
+    "cpu": "Apple M4",
+    "cores": 10,
+    "system": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.5",
+    "packages": {
+      "fastapi": "0.168.1",
+      "uvicorn": "0.54.0",
+      "psycopg": "3.3.11"
+    },
+    "load_average_at_start": [
+      8.23,
+      5.8,
+      4.82
+    ]
+  },
+  "control_passed": true,
+  "faults": 14,
+  "caught": 14,
+  "results": [
+    {
+      "fault": "filter missing when reading one note",
+      "file": "app/db.py",
+      "caught": true,
+      "failing_tests": 8
+    },
+    {
+      "fault": "filter missing when listing notes",
+      "file": "app/db.py",
+      "caught": true,
+      "failing_tests": 7
+    },
+    {
+      "fault": "filter missing when deleting",
+      "file": "app/db.py",
+      "caught": true,
+      "failing_tests": 3
+    },
+    {
+      "fault": "filter missing in the cost report",
+      "file": "app/db.py",
+      "caught": true,
+      "failing_tests": 1
+    },
+    {
+      "fault": "tenant set for the session, not the transaction",
+      "file": "app/postgres.py",
+      "caught": true,
+      "failing_tests": 3
+    },
+    {
+      "fault": "read policy allows every row",
+      "file": "sql/postgres_rls.sql",
+      "caught": true,
+      "failing_tests": 13
+    },
+    {
+      "fault": "write policy allows every row",
+      "file": "sql/postgres_rls.sql",
+      "caught": true,
+      "failing_tests": 2
+    },
+    {
+      "fault": "policies do not cover the table owner",
+      "file": "sql/postgres_rls.sql",
+      "caught": true,
+      "failing_tests": 102
+    },
+    {
+      "fault": "startup accepts any database role",
+      "file": "app/postgres.py",
+      "caught": true,
+      "failing_tests": 7
+    },
+    {
+      "fault": "one quota shared by all tenants",
+      "file": "app/auth.py",
+      "caught": true,
+      "failing_tests": 6
+    },
+    {
+      "fault": "token signature not verified",
+      "file": "app/auth.py",
+      "caught": true,
+      "failing_tests": 10
+    },
+    {
+      "fault": "sensitive values reach the model",
+      "file": "app/main.py",
+      "caught": true,
+      "failing_tests": 8
+    },
+    {
+      "fault": "model output not checked",
+      "file": "app/main.py",
+      "caught": true,
+      "failing_tests": 6
+    },
+    {
+      "fault": "metrics open to everyone",
+      "file": "app/main.py",
+      "caught": true,
+      "failing_tests": 2
+    }
+  ]
+}

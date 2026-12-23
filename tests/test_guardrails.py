@@ -47,7 +47,7 @@ def test_document_with_injection_is_flagged_and_kept_out_of_the_model(ctx):
     # Asking for the flagged document by id does not get around the exclusion.
     r = ctx.client.post("/v1/summarize", json={"document_ids": [bad["id"]]}, headers=ctx.auth())
     assert r.status_code == 422 and r.json()["detail"]["error"] == "no_usable_documents"
-    assert 'guardrail_events_total{kind="document_flagged"} 1' in ctx.client.get("/metrics").text
+    assert 'guardrail_events_total{kind="document_flagged"} 1' in ctx.metrics()
 
 
 def test_injection_in_user_question_is_rejected_before_the_model(ctx):

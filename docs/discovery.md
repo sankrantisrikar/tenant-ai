@@ -40,9 +40,9 @@ These are targets for the project. The right column says what was measured here.
 |---|---|---|
 | Cross-tenant reads in the security tests | Zero | Met. All isolation tests pass. |
 | Raw sensitive patterns reaching the model interface in tests | Zero | Met for the patterns covered. See limitations. |
-| Authenticated requests with a usage row | All | Met in tests and in the load run (README). |
-| Error rate under modest load with the stub model | Below the alert threshold in `alerts/rules.json` | Met in the load run (README). |
-| p95 latency under modest load with the stub model | Below the alert threshold in `alerts/rules.json` | Met in the load run (README). |
+| Authenticated requests with a usage row | All | Met in tests and in the load runs. If the database is down, the row goes to the log. |
+| Error rate under modest load with the stub model | Below the alert threshold in `alerts/rules.json` | Met in the load runs (`benchmarks.md`). |
+| p95 latency under modest load with the stub model | Below the alert threshold in `alerts/rules.json` | Met in the load runs (`benchmarks.md`). |
 | Answer quality with a real model | To be defined | Not yet run. No model key was available. |
 | Monthly cost accuracy against a vendor invoice | To be defined | Not yet run. No real usage or invoice exists. |
 

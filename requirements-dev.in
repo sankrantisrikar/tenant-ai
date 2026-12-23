@@ -1,0 +1,7 @@
+-r requirements.in
+httpx==0.29.0
+pytest==9.1.1
+ruff==0.17.7
+locust==2.48.0
+playwright==1.66.1
+imageio-ffmpeg==0.8.2

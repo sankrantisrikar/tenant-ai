@@ -14,15 +14,12 @@ from app.config import Settings, load_prices  # noqa: E402
 from app.metering import cost_rows  # noqa: E402
 
 
-def build_report(db_path: str, prices_path: str, month: str) -> str:
-    conn = db.connect(db_path)
-    try:
+def build_report(settings: Settings, month: str) -> str:
+    with db.operator_connection(settings) as conn:
         rows = cost_rows(db.OperatorReports(conn).usage_by_tenant_and_model(month),
-                         load_prices(prices_path))
-    finally:
-        conn.close()
-    head = f"{'tenant':<20}{'model':<20}{'requests':>9}{'input_tok':>11}{'output_tok':>11}{'cost':>12}"
-    lines = [f"Cost report for {month}. PRICES ARE PLACEHOLDERS (config/prices.json).", head,
+                         load_prices(settings.prices_path))
+    head = f"{'tenant':<20}{'model':<20}{'requests':>9}{'input_tok':>11}{'output_tok':>11}{'est_cost':>12}"
+    lines = [f"Estimated cost for {month}. PRICES ARE PLACEHOLDERS (config/prices.json).", head,
              "-" * len(head)]
     totals: dict[str, float] = {}
     for r in rows:
@@ -40,5 +37,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--month", default=datetime.now(UTC).strftime("%Y-%m"))
     args = parser.parse_args()
-    settings = Settings()
-    print(build_report(settings.db_path, settings.prices_path, args.month))
+    print(build_report(Settings(), args.month))

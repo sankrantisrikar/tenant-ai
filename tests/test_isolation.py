@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pytest
 
-from app import db
 from app.db import TenantRepository
 
 from .conftest import TENANT_A, TENANT_B
@@ -90,18 +89,15 @@ def test_there_is_no_route_that_takes_a_tenant_id(ctx):
 
 
 @pytest.mark.parametrize("bad", [None, "", "   ", 42])
-def test_repository_cannot_be_built_without_a_tenant(tmp_path, bad):
-    db.init_db(str(tmp_path / "x.db"))
+def test_repository_cannot_be_built_without_a_tenant(ctx, bad):
     with pytest.raises(ValueError):
-        TenantRepository(db.connect(str(tmp_path / "x.db")), bad)
+        TenantRepository(ctx.database, bad)
     with pytest.raises(TypeError):
-        TenantRepository(db.connect(str(tmp_path / "x.db")))  # tenant_id is a required argument
+        TenantRepository(ctx.database)  # tenant_id is a required argument
 
 
-def test_repository_scopes_every_statement(tmp_path):
-    path = str(tmp_path / "x.db")
-    db.init_db(path)
-    repo_a, repo_b = (TenantRepository(db.connect(path), t) for t in (TENANT_A, TENANT_B))
+def test_repository_scopes_every_statement(ctx):
+    repo_a, repo_b = (TenantRepository(ctx.database, t) for t in (TENANT_A, TENANT_B))
     doc_b = repo_b.add_document("b", "b content", "u", [])
     assert repo_a.get_document(doc_b["id"]) is None
     assert repo_a.list_documents() == []
@@ -110,19 +106,20 @@ def test_repository_scopes_every_statement(tmp_path):
     assert repo_a.other_tenant_ids() == [TENANT_B]
 
 
-def test_every_sql_statement_in_the_repository_names_tenant_id():
+def test_every_sql_statement_in_the_repository_names_the_tenant():
     source = (APP_DIR / "db.py").read_text()
     repo_source = source[source.index("class TenantRepository"):source.index("_USAGE_SQL = ")]
     statements = re.findall(r'execute\(\s*((?:_USAGE_SQL \+ )?"(?:[^"]|"\s*\n\s*")*")', repo_source)
-    assert len(statements) >= 6
-    assert all("tenant_id" in s for s in statements), statements
+    assert len(statements) == repo_source.count(".execute(") == 8
+    # The tenants table is keyed by the tenant id itself, so those two statements say "id".
+    assert all("tenant_id" in s or " tenants " in s for s in statements), statements
 
 
 def test_api_code_has_no_sql_and_no_cross_tenant_reader():
-    """Only db.py talks to the database. Routes cannot reach OperatorReports."""
+    """Only db.py and its PostgreSQL adapter talk to a database. Routes cannot reach OperatorReports."""
     for path in APP_DIR.glob("*.py"):
-        if path.name == "db.py":
+        if path.name in ("db.py", "postgres.py"):
             continue
         source = path.read_text()
-        assert "OperatorReports" not in source, path.name
-        assert ".execute(" not in source and "sqlite3" not in source, path.name
+        assert "OperatorReports" not in source and "operator_connection" not in source, path.name
+        assert ".execute(" not in source and "sqlite3" not in source and "psycopg" not in source, path.name

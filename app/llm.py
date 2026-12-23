@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import re
+import time
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -42,7 +43,11 @@ class StubModel:
     """
     name = "stub"
 
+    def __init__(self, latency_ms: int = 0):
+        self.latency_ms = latency_ms
+
     def complete(self, system: str, user: str) -> ModelResult:
+        time.sleep(self.latency_ms / 1000)  # simulated model time, 0 unless configured
         docs = _DOC.findall(user)
         question = _QUESTION.search(user)
         if question is None:
@@ -64,8 +69,8 @@ class StubModel:
 
 
 class AnthropicModel:
-    """Adapter for the `anthropic` SDK. UNTESTED: no API key was available when this
-    repository was built, so this class has never made a real call."""
+    """Adapter for the `anthropic` SDK. It has never made a real call: no API key was used in
+    this project. A test checks it against a faked HTTP answer."""
 
     def __init__(self, model: str | None = None, max_tokens: int = 512):
         import anthropic  # imported here so the stub path has no SDK dependency
@@ -84,9 +89,9 @@ class AnthropicModel:
                            tokens_estimated=False)
 
 
-def make_model(provider: str, model_name: str) -> ModelClient:
+def make_model(provider: str, model_name: str, stub_latency_ms: int = 0) -> ModelClient:
     if provider == "stub":
-        return StubModel()
+        return StubModel(stub_latency_ms)
     if provider == "anthropic":
         return AnthropicModel(model_name)
     raise ValueError(f"unknown MODEL_PROVIDER '{provider}' (use 'stub' or 'anthropic')")

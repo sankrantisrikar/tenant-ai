@@ -1,30 +1,43 @@
-# NOT RUN HERE: no Docker daemon was available when this repository was written.
-#
-# The service still stores data in SQLite (volume "appdata"). The Postgres
-# container exists so the row-level-security schema in sql/postgres_rls.sql can
-# be loaded and tried by hand. The service does not connect to it yet.
+# The service on PostgreSQL, with row-level security. Checked end to end by scripts/compose_check.sh.
+# Copy .env.example to .env and set the secrets first.
+name: tenant-ai
 services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: tenant_ai
+      POSTGRES_USER: schema_owner
+      POSTGRES_PASSWORD: ${OWNER_DB_PASSWORD:?set OWNER_DB_PASSWORD in .env}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "schema_owner", "-d", "tenant_ai"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Creates the tables, policies and roles, then exits. Only this container gets the owner password.
+  schema:
+    build: .
+    command: ["python", "scripts/init_postgres.py"]
+    environment:
+      OWNER_DATABASE_URL: postgresql://schema_owner:${OWNER_DB_PASSWORD}@postgres:5432/tenant_ai
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+      BILLING_DB_PASSWORD: ${BILLING_DB_PASSWORD:?set BILLING_DB_PASSWORD in .env}
+    depends_on:
+      postgres: {condition: service_healthy}
+
   api:
     build: .
-    ports: ["8000:8000"]
+    ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
     environment:
+      DATABASE_URL: postgresql://app_user:${APP_DB_PASSWORD}@postgres:5432/tenant_ai
       JWT_SIGNING_KEYS: ${JWT_SIGNING_KEYS:?set JWT_SIGNING_KEYS in .env}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
       MODEL_PROVIDER: ${MODEL_PROVIDER:-stub}
       MODEL: ${MODEL:-claude-haiku-5-5}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      OTEL_TRACES_EXPORTER: ${OTEL_TRACES_EXPORTER:-console}
-    volumes: ["appdata:/data"]
-    depends_on: [postgres]
-  postgres:
-    image: postgres:16
-    environment:
-      POSTGRES_DB: mtai
-      POSTGRES_USER: mtai_owner
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-      - ./sql/postgres_rls.sql:/docker-entrypoint-initdb.d/01_rls.sql:ro
-    ports: ["5432:5432"]
+      OTEL_TRACES_EXPORTER: ${OTEL_TRACES_EXPORTER:-none}
+    depends_on:
+      schema: {condition: service_completed_successfully}
 volumes:
-  appdata:
   pgdata:
