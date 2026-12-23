@@ -1,6 +1,6 @@
 -- PostgreSQL schema with row-level security (RLS).
 -- Apply as the owner: python scripts/init_postgres.py. Safe to run again.
--- Tests in tests/test_postgres_rls.py run this exact file on PostgreSQL 16.
+-- Tests in tests/test_second_layer.py run this exact file on PostgreSQL 16.
 --
 -- Model: shared tables with a tenant_id on every row. RLS makes the database refuse
 -- another tenant's rows even if the application forgets a WHERE clause.
