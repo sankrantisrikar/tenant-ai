@@ -87,9 +87,9 @@ def encode(video: Path) -> None:
 def main() -> None:
     if git("status", "--porcelain", "--", "app", "demo", "scripts", "sql", "bench"):
         raise SystemExit("Commit your code first, so the recording can name the commit it shows.")
-    logging.getLogger("mtai").setLevel(logging.ERROR)
     MEDIA.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as folder, postgres_demo() as app, served(app) as url, sync_playwright() as p:
+        logging.getLogger("mtai").setLevel(logging.ERROR)  # after the app set its own level
         browser = p.chromium.launch()
         context = browser.new_context(viewport=SIZE, record_video_dir=folder, record_video_size=SIZE)
         page = context.new_page()
