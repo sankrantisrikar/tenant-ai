@@ -1,6 +1,6 @@
 {
- "recorded_at": "2026-12-23T19:05:34+00:00",
- "commit": "354bd27",
+ "recorded_at": "2026-12-23T19:12:47+00:00",
+ "commit": "91d7b38",
  "start": {
   "database": "postgres",
   "quota": {
@@ -13,11 +13,11 @@
     "token": "removed from the recording",
     "notes": [
      {
-      "id": "cb57f3b68e614f2a8d7e8e42af3bb97a",
+      "id": "3fb6aa34465e41b0afc1531ab71e499f",
       "title": "Renewal call notes"
      },
      {
-      "id": "28d9673e851242c1bf69b745f4e14d6f",
+      "id": "1a0052b2f55543528cba30bc50dc52c5",
       "title": "Support summary"
      }
     ]
@@ -27,11 +27,11 @@
     "token": "removed from the recording",
     "notes": [
      {
-      "id": "e1cc4e6394f14dafae8248ce29856876",
+      "id": "d74afd7c93054f6dbd290816d2d66dd4",
       "title": "Onboarding checklist"
      },
      {
-      "id": "c1c20ce096b94dbd8bd115547881f253",
+      "id": "09a15bd032c947c5af1866f9683ab5d7",
       "title": "Vendor notes"
      }
     ]
@@ -259,62 +259,112 @@
     {
      "who": "alder",
      "status": 200,
+     "at": 40
+    },
+    {
+     "who": "birch",
+     "status": 200,
+     "at": 41
+    },
+    {
+     "who": "alder",
+     "status": 200,
+     "at": 42
+    },
+    {
+     "who": "alder",
+     "status": 200,
      "at": 45
     },
     {
-     "who": "birch",
+     "who": "alder",
      "status": 200,
-     "at": 48
+     "at": 47
     },
     {
      "who": "alder",
      "status": 200,
-     "at": 49
+     "at": 47
     },
     {
      "who": "alder",
      "status": 200,
-     "at": 51
-    },
-    {
-     "who": "alder",
-     "status": 200,
-     "at": 51
-    },
-    {
-     "who": "alder",
-     "status": 200,
-     "at": 54
-    },
-    {
-     "who": "alder",
-     "status": 200,
-     "at": 69
-    },
-    {
-     "who": "alder",
-     "status": 200,
-     "at": 72
+     "at": 58
     },
     {
      "who": "birch",
      "status": 200,
-     "at": 74
+     "at": 60
     },
     {
      "who": "alder",
      "status": 200,
-     "at": 76
+     "at": 60
     },
     {
      "who": "alder",
      "status": 200,
-     "at": 76
+     "at": 61
     },
     {
      "who": "alder",
      "status": 200,
+     "at": 62
+    },
+    {
+     "who": "alder",
+     "status": 200,
+     "at": 62
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 70
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 71
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 71
+    },
+    {
+     "who": "birch",
+     "status": 200,
+     "at": 75
+    },
+    {
+     "who": "alder",
+     "status": 200,
+     "at": 77
+    },
+    {
+     "who": "alder",
+     "status": 200,
+     "at": 77
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 78
+    },
+    {
+     "who": "alder",
+     "status": 429,
      "at": 79
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 85
+    },
+    {
+     "who": "birch",
+     "status": 200,
+     "at": 85
     },
     {
      "who": "alder",
@@ -324,57 +374,77 @@
     {
      "who": "alder",
      "status": 429,
-     "at": 88
+     "at": 86
     },
     {
      "who": "alder",
      "status": 429,
-     "at": 88
+     "at": 87
     },
     {
-     "who": "alder",
+     "who": "birch",
      "status": 200,
      "at": 93
     },
     {
-     "who": "birch",
-     "status": 200,
+     "who": "alder",
+     "status": 429,
+     "at": 94
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 94
+    },
+    {
+     "who": "alder",
+     "status": 429,
      "at": 95
     },
     {
      "who": "alder",
-     "status": 200,
-     "at": 98
+     "status": 429,
+     "at": 95
     },
     {
      "who": "alder",
      "status": 429,
-     "at": 100
+     "at": 95
     },
     {
      "who": "alder",
      "status": 429,
-     "at": 101
+     "at": 104
     },
     {
      "who": "alder",
      "status": 429,
-     "at": 103
+     "at": 105
     },
     {
      "who": "alder",
      "status": 429,
-     "at": 107
+     "at": 105
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 105
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 105
     },
     {
      "who": "birch",
      "status": 200,
-     "at": 109
+     "at": 112
     },
     {
      "who": "alder",
      "status": 429,
-     "at": 110
+     "at": 112
     },
     {
      "who": "alder",
@@ -389,12 +459,22 @@
     {
      "who": "alder",
      "status": 429,
+     "at": 114
+    },
+    {
+     "who": "birch",
+     "status": 200,
      "at": 120
     },
     {
      "who": "alder",
      "status": 429,
-     "at": 121
+     "at": 122
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 122
     },
     {
      "who": "alder",
@@ -404,97 +484,17 @@
     {
      "who": "alder",
      "status": 429,
-     "at": 122
-    },
-    {
-     "who": "birch",
-     "status": 200,
      "at": 123
     },
     {
-     "who": "alder",
-     "status": 429,
-     "at": 131
-    },
-    {
      "who": "birch",
      "status": 200,
-     "at": 133
+     "at": 126
     },
     {
      "who": "alder",
      "status": 429,
-     "at": 135
-    },
-    {
-     "who": "alder",
-     "status": 429,
-     "at": 135
-    },
-    {
-     "who": "alder",
-     "status": 429,
-     "at": 135
-    },
-    {
-     "who": "alder",
-     "status": 429,
-     "at": 135
-    },
-    {
-     "who": "alder",
-     "status": 429,
-     "at": 147
-    },
-    {
-     "who": "alder",
-     "status": 429,
-     "at": 148
-    },
-    {
-     "who": "alder",
-     "status": 429,
-     "at": 148
-    },
-    {
-     "who": "alder",
-     "status": 429,
-     "at": 149
-    },
-    {
-     "who": "alder",
-     "status": 429,
-     "at": 150
-    },
-    {
-     "who": "birch",
-     "status": 200,
-     "at": 157
-    },
-    {
-     "who": "alder",
-     "status": 429,
-     "at": 159
-    },
-    {
-     "who": "alder",
-     "status": 429,
-     "at": 159
-    },
-    {
-     "who": "alder",
-     "status": 429,
-     "at": 160
-    },
-    {
-     "who": "alder",
-     "status": 429,
-     "at": 160
-    },
-    {
-     "who": "birch",
-     "status": 200,
-     "at": 163
+     "at": 126
     }
    ]
   },
@@ -569,7 +569,7 @@
       "answered": 13,
       "over_quota": 28,
       "not_found": 2,
-      "median_ms": 16.9,
+      "median_ms": 12.3,
       "tokens_estimated": 3094,
       "cost_estimated": 0.004082
      },
@@ -577,7 +577,7 @@
       "answered": 9,
       "over_quota": 0,
       "not_found": 0,
-      "median_ms": 14.9,
+      "median_ms": 9.5,
       "tokens_estimated": 2070,
       "cost_estimated": 0.002394
      }
