@@ -31,7 +31,8 @@ def signed(value: float) -> str:
 def contention(name: str) -> str:
     conditions = load(f"bench/results/contention-{name}.json")["conditions"]
     return table(
-        ["Condition", "Birch p50", "Birch p95", "p95 range over blocks", "Birch answered", "Alder answered / tried per second"],
+        ["Condition", "Birch p50", "Birch p95", "p95 range over blocks", "Birch answered",
+         "Alder answered / tried per second"],
         [[label, f"{c['birch_p50_ms']} ms", f"{c['birch_p95_ms']} ms",
           f"{min(c['birch_p95_ms_by_block'])} to {max(c['birch_p95_ms_by_block'])} ms",
           f"{100 * c['birch_success_rate']:.1f}% of {c['birch_requests']:,}",
@@ -68,7 +69,8 @@ def load_test() -> str:
 
 
 def machines() -> str:
-    files = {"Load test, SQLite": "loadtest/results-sqlite.json", "Load test, PostgreSQL": "loadtest/results-postgres.json",
+    files = {"Load test, SQLite": "loadtest/results-sqlite.json",
+             "Load test, PostgreSQL": "loadtest/results-postgres.json",
              "Cost of RLS": "bench/results/rls-cost.json", "Contention, SQLite": "bench/results/contention-sqlite.json",
              "Contention, PostgreSQL": "bench/results/contention-postgres.json",
              "Contention, slow model": "bench/results/contention-postgres-slow-model.json",

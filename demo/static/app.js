@@ -138,8 +138,9 @@ const STEPS = [
     say: () => ["Every request is on somebody's bill",
       "Refused requests are recorded too. Cost is an estimate: estimated tokens times placeholder prices."] },
   { run: openMeasurements, next: "Start again",
-    say: () => ["Measured under a longer flood",
-      "These numbers come from the committed benchmark, not from this page. The quota limits work and cost. It does not make a flood free."] },
+    say: () => ["What a longer flood costs Birch",
+      "From the committed benchmark, not this page. The quota helps when the model is slow. With an instant model " +
+      "it did not, because refusing over a thousand requests a second is work too."] },
 ];
 
 async function show(step) {

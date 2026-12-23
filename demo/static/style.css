@@ -66,7 +66,8 @@ tbody th, thead :first-child { text-align: left; }
 .measured figure { margin-top: var(--s4); }
 .measured figcaption { font-weight: 650; }
 .measured table { table-layout: fixed; }
-.bar { display: block; height: .4rem; margin: .3rem 0 0 auto; background: var(--birch); border-radius: 2px; }
+.measured th:nth-child(2), .measured td:nth-child(2) { text-align: left; }
+.bar { display: block; height: .4rem; margin-top: .3rem; background: var(--birch); border-radius: 2px; }
 .measured > .small { margin-top: var(--s3); }
 
 .try { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s3); padding-block: var(--s3); }
