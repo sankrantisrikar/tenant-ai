@@ -45,9 +45,8 @@ if __name__ == "__main__":
     rules = json.loads(Path(args.rules).read_text())
     window = args.window_minutes or rules["window_minutes"]
     since = (datetime.now(UTC) - timedelta(minutes=window)).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
-    conn = db.connect(Settings().db_path)
-    metrics = compute_metrics(db.OperatorReports(conn).requests_since(since))
-    conn.close()
+    with db.operator_connection(Settings()) as conn:
+        metrics = compute_metrics(db.OperatorReports(conn).requests_since(since))
     firing = evaluate(rules, metrics)
     print(json.dumps({"window_minutes": window, "metrics": metrics, "firing": firing}, indent=2))
     sys.exit(1 if firing else 0)

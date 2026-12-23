@@ -58,7 +58,7 @@ def test_cost_endpoint_matches_recorded_tokens_and_config_prices(two_tenants):
     expected = (stub["input_tokens"] * price["input_per_million"]
                 + stub["output_tokens"] * price["output_per_million"]) / 1e6
     assert body["total_cost"] == pytest.approx(expected, abs=1e-6)
-    assert "placeholder" in body["price_note"].lower()
+    assert "placeholder" in body["price_note"].lower() and body["cost_estimated"] is True
     assert ctx.client.get("/v1/usage/costs?month=2026-13", headers=ctx.auth()).status_code == 422
     assert ctx.client.get("/v1/usage/costs?month=2020-01", headers=ctx.auth()).json()["rows"] == []
 
@@ -74,8 +74,8 @@ def test_cli_cost_report_lists_each_tenant(two_tenants):
     ctx, _, _ = two_tenants
     ctx.client.post("/v1/summarize", json={}, headers=ctx.auth(TENANT_A))
     ctx.client.post("/v1/summarize", json={}, headers=ctx.auth(TENANT_B))
-    report = cost_report.build_report(ctx.settings.db_path, ctx.settings.prices_path, MONTH)
-    assert "PLACEHOLDERS" in report
+    report = cost_report.build_report(ctx.settings, MONTH)
+    assert "Estimated cost" in report and "PLACEHOLDERS" in report
     for tenant in (TENANT_A, TENANT_B):
         assert any(line.startswith(tenant) and "TOTAL" in line for line in report.splitlines())
 
@@ -133,7 +133,7 @@ def test_metrics_endpoint_counts_requests_without_tenant_labels(two_tenants):
     ctx, _, _ = two_tenants
     ctx.client.get("/v1/documents", headers=ctx.auth())
     ctx.client.get("/v1/documents")
-    text = ctx.client.get("/metrics").text
+    text = ctx.metrics()
     assert 'http_requests_total{method="GET",route="/v1/documents",status="200"} 1' in text
     assert 'http_requests_total{method="GET",route="/v1/documents",status="401"} 1' in text
     assert "http_request_duration_ms_count" in text
@@ -157,7 +157,7 @@ def test_alert_script_runs_against_recorded_usage(two_tenants):
     for _ in range(25):
         ctx.client.get("/v1/documents", headers=ctx.auth())
     proc = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_alerts.py")],  # noqa: S603
-                          env={"DB_PATH": ctx.settings.db_path, "PATH": "/usr/bin:/bin"},
+                          env=ctx.script_env(),
                           capture_output=True, text=True)
     out = json.loads(proc.stdout)
     assert proc.returncode == 0 and out["firing"] == []

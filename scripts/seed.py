@@ -23,13 +23,19 @@ DATA = {
     ],
 }
 
-if __name__ == "__main__":
-    settings = Settings()
-    db.init_db(settings.db_path)
-    conn = db.connect(settings.db_path)
+
+def seed(database: db.Database) -> dict[str, list[dict]]:
+    """Add the notes and return the stored documents for each tenant."""
+    stored = {}
     for tenant_id, notes in DATA.items():
-        repo = db.TenantRepository(conn, tenant_id)
-        for title, content in notes:
-            repo.add_document(title, content, "seed-script", detect_injection(content))
-        print(f"{tenant_id}: {len(notes)} documents")
-    conn.close()
+        repo = db.TenantRepository(database, tenant_id)
+        stored[tenant_id] = [repo.add_document(title, content, "seed-script", detect_injection(content))
+                             for title, content in notes]
+    return stored
+
+
+if __name__ == "__main__":
+    database = db.open_database(Settings())
+    for tenant_id, documents in seed(database).items():
+        print(f"{tenant_id}: {len(documents)} documents")
+    database.close()

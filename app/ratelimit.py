@@ -28,3 +28,9 @@ class TenantRateLimiter:
                 return None
             self._buckets[tenant_id] = (tokens, now)
             return (1.0 - tokens) / self.rate if self.rate > 0 else 60.0
+
+    def remaining(self, tenant_id: str) -> int:
+        """Whole requests the tenant could make right now. Takes nothing."""
+        with self._lock:
+            tokens, last = self._buckets.get(tenant_id, (self.burst, self.clock()))
+            return int(min(self.burst, tokens + (self.clock() - last) * self.rate))

@@ -1,30 +1,30 @@
--- PRODUCTION PATH. NOT RUN HERE: no PostgreSQL server was available when this
--- repository was written. Treat this file as a reviewed design, not tested code.
+-- PostgreSQL schema with row-level security (RLS).
+-- Apply as the owner: python scripts/init_postgres.py. Safe to run again.
+-- Tests in tests/test_postgres_rls.py run this exact file on PostgreSQL 16.
 --
--- Model: shared tables, a tenant_id column on every row, and row-level security
--- (RLS) so the database itself refuses cross-tenant rows even if the application
--- forgets a WHERE clause. See docs/decisions.md.
+-- Model: shared tables with a tenant_id on every row. RLS makes the database refuse
+-- another tenant's rows even if the application forgets a WHERE clause.
 --
--- How the application must use it:
---   BEGIN;
---   SELECT set_config('app.tenant_id', '<tenant id from the verified token>', true);
---   ... queries ...
---   COMMIT;
--- The third argument (true) makes the setting local to the transaction, so a
--- pooled connection cannot carry one tenant's id into the next request.
+-- What RLS does not do: app_user chooses the tenant with set_config, so someone who can
+-- run arbitrary SQL as app_user can choose any tenant. RLS covers a forgotten filter.
+-- It does not cover a stolen database password or SQL injection.
 
-CREATE TABLE documents (
+CREATE TABLE IF NOT EXISTS tenants (
+    id text PRIMARY KEY CHECK (id <> '')
+);
+
+CREATE TABLE IF NOT EXISTS documents (
     id              text PRIMARY KEY,
-    tenant_id       text NOT NULL,
+    tenant_id       text NOT NULL REFERENCES tenants (id),
     title           text NOT NULL,
     content         text NOT NULL,
     created_by      text NOT NULL,
     created_at      timestamptz NOT NULL DEFAULT now(),
     injection_flags jsonb NOT NULL DEFAULT '[]'
 );
-CREATE INDEX idx_documents_tenant ON documents (tenant_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_documents_tenant ON documents (tenant_id, created_at);
 
-CREATE TABLE usage (
+CREATE TABLE IF NOT EXISTS usage (
     id               bigserial PRIMARY KEY,
     ts               timestamptz NOT NULL DEFAULT now(),
     tenant_id        text NOT NULL,
@@ -39,35 +39,56 @@ CREATE TABLE usage (
     tokens_estimated boolean NOT NULL DEFAULT false,
     latency_ms       double precision NOT NULL
 );
-CREATE INDEX idx_usage_tenant_ts ON usage (tenant_id, ts);
+CREATE INDEX IF NOT EXISTS idx_usage_tenant_ts ON usage (tenant_id, ts);
 
--- The API connects as app_user. It does not own the tables and has no BYPASSRLS.
--- Set a password or IAM authentication out of band. Do not put one in this file.
-CREATE ROLE app_user NOLOGIN;
+-- app_user is the API. billing_reader is the finance report. Neither owns a table or has
+-- BYPASSRLS. scripts/init_postgres.py gives them passwords; none are stored here.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'app_user') THEN
+        CREATE ROLE app_user NOLOGIN;
+    END IF;
+    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'billing_reader') THEN
+        CREATE ROLE billing_reader NOLOGIN;
+    END IF;
+END $$;
+
+GRANT SELECT, INSERT ON tenants TO app_user;
 GRANT SELECT, INSERT, DELETE ON documents TO app_user;
 GRANT SELECT, INSERT ON usage TO app_user;
 GRANT USAGE ON SEQUENCE usage_id_seq TO app_user;
+GRANT SELECT ON usage TO billing_reader;
 
+-- FORCE applies the policies to the table owner as well.
+ALTER TABLE tenants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE tenants FORCE ROW LEVEL SECURITY;
 ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
-ALTER TABLE documents FORCE ROW LEVEL SECURITY;  -- applies to the table owner too
+ALTER TABLE documents FORCE ROW LEVEL SECURITY;
 ALTER TABLE usage ENABLE ROW LEVEL SECURITY;
 ALTER TABLE usage FORCE ROW LEVEL SECURITY;
 
--- current_setting(..., true) returns NULL when the setting is missing. NULL never
--- equals a tenant_id, so a request that forgot to set the tenant sees zero rows.
-CREATE POLICY tenant_isolation ON documents FOR ALL TO app_user
-    USING (tenant_id = current_setting('app.tenant_id', true))
-    WITH CHECK (tenant_id = current_setting('app.tenant_id', true));
-CREATE POLICY tenant_isolation ON usage FOR ALL TO app_user
-    USING (tenant_id = current_setting('app.tenant_id', true))
-    WITH CHECK (tenant_id = current_setting('app.tenant_id', true));
+-- The setting is NULL on a new connection, and '' on a connection that used it before.
+-- nullif turns both into NULL. NULL equals nothing, so a transaction that set no tenant
+-- sees zero rows and can write none.
+CREATE OR REPLACE FUNCTION current_tenant() RETURNS text LANGUAGE sql STABLE
+    AS $$ SELECT nullif(current_setting('app.tenant_id', true), '') $$;
 
--- The finance CLI connects as a separate read-only role that can see usage for
--- every tenant, and nothing in documents.
-CREATE ROLE billing_reader NOLOGIN;
-GRANT SELECT ON usage TO billing_reader;
+DROP POLICY IF EXISTS tenant_isolation ON documents;
+CREATE POLICY tenant_isolation ON documents FOR ALL TO app_user
+    USING (tenant_id = current_tenant())
+    WITH CHECK (tenant_id = current_tenant());
+
+DROP POLICY IF EXISTS tenant_isolation ON usage;
+CREATE POLICY tenant_isolation ON usage FOR ALL TO app_user
+    USING (tenant_id = current_tenant())
+    WITH CHECK (tenant_id = current_tenant());
+
+DROP POLICY IF EXISTS billing_read_all ON usage;
 CREATE POLICY billing_read_all ON usage FOR SELECT TO billing_reader USING (true);
 
--- Known gap to close when wiring this up: the output check needs the list of
--- tenant ids. Under RLS, app_user cannot read other tenants' rows, so that list
--- should come from a small tenants table that app_user may read.
+-- The output check must recognise other tenants' identifiers, so app_user may read every
+-- tenant id. It may add only its own. This table holds identifiers and nothing else.
+DROP POLICY IF EXISTS tenants_read_all ON tenants;
+CREATE POLICY tenants_read_all ON tenants FOR SELECT TO app_user USING (true);
+DROP POLICY IF EXISTS tenants_add_self ON tenants;
+CREATE POLICY tenants_add_self ON tenants FOR INSERT TO app_user WITH CHECK (id = current_tenant());

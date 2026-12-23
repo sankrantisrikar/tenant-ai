@@ -1,6 +1,6 @@
 [project]
-name = "multi-tenant-ai-service"
-version = "1.0.0"
+name = "tenant-ai"
+version = "2.0.0"
 requires-python = ">=3.12"
 
 [tool.ruff]
@@ -13,6 +13,10 @@ ignore = ["S101", "B008", "S608"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S105", "S106"]
+# These call docker, git and ffmpeg with fixed arguments.
+"scripts/*" = ["S603", "S607"]
+"demo/*" = ["S603", "S607"]
+"bench/*" = ["S603", "S607", "S311"]
 "app/config.py" = ["S105"]
 
 [tool.pytest.ini_options]
