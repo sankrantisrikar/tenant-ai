@@ -4,7 +4,7 @@ version = "2.0.0"
 requires-python = ">=3.12"
 
 [tool.ruff]
-line-length = 110
+line-length = 120
 target-version = "py312"
 
 [tool.ruff.lint]
@@ -17,6 +17,7 @@ ignore = ["S101", "B008", "S608"]
 "scripts/*" = ["S603", "S607"]
 "demo/*" = ["S603", "S607"]
 "bench/*" = ["S603", "S607", "S311"]
+"loadtest/*" = ["S603", "S607", "S311"]
 "app/config.py" = ["S105"]
 
 [tool.pytest.ini_options]

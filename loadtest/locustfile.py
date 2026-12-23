@@ -1,11 +1,10 @@
 """Locust load test. Two synthetic tenants send a mix of reads, writes and AI calls.
 
-Run through loadtest/run.sh, which starts the service with the stub model and
-writes loadtest/results.json. Any non-2xx response counts as an error.
+Run through loadtest/run.py, which starts the service with the stub model and
+adds the machine details. Any non-2xx response counts as an error.
 """
 import json
 import os
-import platform
 import random
 import sys
 from pathlib import Path
@@ -74,19 +73,6 @@ def write_results(environment, **_):
                              "p50_ms": s.get_response_time_percentile(0.50),
                              "p95_ms": s.get_response_time_percentile(0.95)}
                       for (name, _method), s in sorted(environment.stats.entries.items())},
-        "hardware": {"cpu_cores": os.cpu_count(), "cpu_model": _cpu_model(),
-                     "python": platform.python_version(), "platform": platform.platform()},
-        "notes": os.getenv("LOADTEST_NOTES", ""),
     }
-    out = Path(os.getenv("LOADTEST_OUT", ROOT / "loadtest" / "results.json"))
-    out.write_text(json.dumps(results, indent=2) + "\n")
+    Path(os.environ["LOADTEST_OUT"]).write_text(json.dumps(results, indent=2) + "\n")
 
-
-def _cpu_model() -> str:
-    try:
-        for line in Path("/proc/cpuinfo").read_text().splitlines():
-            if line.startswith("model name"):
-                return line.split(":", 1)[1].strip()
-    except OSError:
-        pass
-    return "unknown"

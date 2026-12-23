@@ -115,7 +115,8 @@ def create_app(settings: Settings | None = None, model: ModelClient | None = Non
     app = FastAPI(title="Multi-tenant AI service", version="1.0.0", lifespan=lifespan)
     app.state.settings = settings
     app.state.database = database
-    app.state.model = model or make_model(settings.model_provider, settings.model_name)
+    app.state.model = model or make_model(
+        settings.model_provider, settings.model_name, settings.stub_latency_ms)
     app.state.limiter = TenantRateLimiter(settings.rate_limit_per_minute, settings.rate_limit_burst)
     app.state.metrics = Metrics()
     app.state.tracer = tracer

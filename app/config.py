@@ -41,6 +41,8 @@ class Settings:
     jwt_audience: str = field(default_factory=lambda: os.getenv("JWT_AUDIENCE", "mtai-api"))
     model_provider: str = field(default_factory=lambda: os.getenv("MODEL_PROVIDER", "stub"))
     model_name: str = field(default_factory=lambda: os.getenv("MODEL", "claude-haiku-5-5"))
+    # Simulated model time for the stub. For demos and load tests; 0 means no wait.
+    stub_latency_ms: int = field(default_factory=lambda: int(os.getenv("STUB_LATENCY_MS", "0")))
     rate_limit_per_minute: int = field(
         default_factory=lambda: int(os.getenv("RATE_LIMIT_PER_MINUTE", "120"))
     )
