@@ -1,6 +1,6 @@
 # Tenant AI
 
-One AI service that several companies can share, where no company can see, slow down unnoticed, or run up the bill of another.
+One AI service that several companies can share, without one reading another's notes or using up another's quota.
 
 [![ci](https://github.com/sankrantisrikar/tenant-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/sankrantisrikar/tenant-ai/actions/workflows/ci.yml)
 
@@ -64,38 +64,67 @@ SQLite is the control. It shows that the filter really was gone. Each row is a t
 ### What does the second layer cost?
 
 <!-- table:rls-cost -->
+
+| Call | Filter only | Filter and RLS | Added (median) | Added, range over blocks | Paired p |
+| --- | --- | --- | --- | --- | --- |
+| get one note | 0.505 ms | 0.673 ms | 0.167 ms | -0.014 to 0.179 ms | 0.0010 |
+| list 20 notes | 0.58 ms | 0.753 ms | 0.173 ms | 0.17 to 0.192 ms | 0.0005 |
+
 <!-- /table -->
 
-RLS_TEXT
+About 0.17 ms per database call here, on calls of 0.5 to 0.6 ms. PostgreSQL ran in Docker on the same laptop, so each extra round trip was short. Across a network it would cost more.
 
 ### Does one tenant's flood hurt the other?
 
 Birch sends 20 questions a second while Alder floods. Here each model call takes 300 ms, which is **simulated**:
 
 <!-- table:contention-slow-model -->
+
+| Condition | Birch p50 | Birch p95 | p95 range over blocks | Birch answered | Alder answered / tried per second |
+| --- | --- | --- | --- | --- | --- |
+| Birch alone | 322.8 ms | 329.5 ms | 326.8 to 333.3 ms | 100.0% of 1,000 | quiet |
+| Alder floods, quota on | 364.7 ms | 493.8 ms | 478.5 to 559.9 ms | 100.0% of 1,000 | 48 / 1,238 |
+| Alder floods, no quota | 559.2 ms | 661.6 ms | 640.5 to 688.0 ms | 100.0% of 1,000 | 112 / 112 |
+
 <!-- /table -->
 
 With a stub model that takes no time:
 
 <!-- table:contention-postgres -->
+
+| Condition | Birch p50 | Birch p95 | p95 range over blocks | Birch answered | Alder answered / tried per second |
+| --- | --- | --- | --- | --- | --- |
+| Birch alone | 13.7 ms | 23.2 ms | 14.7 to 53.4 ms | 100.0% of 1,000 | quiet |
+| Alder floods, quota on | 24.1 ms | 40.0 ms | 29.1 to 97.6 ms | 100.0% of 1,000 | 48 / 1,237 |
+| Alder floods, no quota | 26.7 ms | 37.7 ms | 32.8 to 47.0 ms | 100.0% of 1,000 | 621 / 621 |
+
 <!-- /table -->
 
-CONTENTION_TEXT
+- **Birch was always answered, but not always as fast.** All of Birch's requests succeeded in every condition. Its p95 still rose during a flood, with or without the quota.
+- **With a slow model, the quota helps.** It kept Alder from filling the service: Birch's p95 was 494 ms instead of 662 ms. Alone, it was 330 ms.
+- **With an instant model, the quota made no measurable difference to Birch's latency** (paired p = 0.69). Refusing over a thousand requests a second is work too: each one is authenticated and written to the ledger.
+- In every case the quota cut Alder's accepted requests to 48 a second. That is what caps the bill.
 
 ### Load test
 
 16 users with no pause for 60 seconds. **The model is a stub, so these times exclude model time.**
 
 <!-- table:load-test -->
+
+| Database | Requests per second | p50 | p95 | p99 | Failures |
+| --- | --- | --- | --- | --- | --- |
+| SQLite | 493.5 | 25 ms | 76 ms | 84 ms | 0 of 28,761 |
+| PostgreSQL with RLS, in Docker | 570.3 | 26 ms | 43 ms | 76 ms | 0 of 34,116 |
+
 <!-- /table -->
 
-LOAD_TEXT
+SQLite was slower mostly on one route, listing up to 100 notes. I did not investigate why. This is one run each, not a comparison of the two databases.
 
 All results: Apple M4 with 10 cores and 16 GB, one service process, clients on the same machine, other work running. Methods, spread and raw files are in [docs/benchmarks.md](docs/benchmarks.md).
 
 ## What was tested
 
-TEST_COUNT automated tests. Every HTTP test runs on both databases. They include these attempts to break it:
+233 automated tests. Every HTTP test runs on both databases. They include these attempts to break it:
 
 | Attempt | Result |
 |---|---|
@@ -111,7 +140,7 @@ TEST_COUNT automated tests. Every HTTP test runs on both databases. They include
 | Database unreachable or pool exhausted | 503, and the usage row goes to the log |
 | NUL characters and broken Unicode | 404 or 422, not a crash |
 
-FAULT_TEXT
+To check the tests themselves, `make mutation` breaks 14 protections one at a time. All 14 were caught ([list](docs/benchmarks.md#fault-check)).
 
 The Compose stack was built, started and attacked with `make compose-check`.
 

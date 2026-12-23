@@ -32,7 +32,7 @@ The SQLite version committed inside `add_document` and then read the note back o
 403 confirms that the id exists.
 
 **Does the quota protect the other tenant?**
-Read the contention tables in [benchmarks.md](benchmarks.md) before answering. The quota caps accepted work and estimated cost. Refusals still use CPU and write a usage row, so latency is a separate question with a separate answer.
+Partly. It caps accepted work, and so the estimated cost: 48 answers a second instead of up to 1,044. With a slow (simulated) model it also saved Birch about 135 ms at p95. With an instant model it made no measurable difference to latency, because each refusal is still authenticated and written to the ledger. Birch was slower during every flood, but no request failed. See [benchmarks.md](benchmarks.md).
 
 **How did you measure latency under load?**
 Birch sends on a fixed schedule, and each request is timed from when it was due. Timing from when it was sent hides stalls, because a slow answer delays the next request. This mistake is called coordinated omission.
@@ -52,4 +52,4 @@ It is an offline stub that picks matching sentences. The Anthropic adapter is te
 ## Resume bullets
 
 - Built a multi-tenant AI service in Python and FastAPI with two independent isolation layers. With the application's tenant filter removed on purpose, PostgreSQL row-level security still blocked every cross-tenant read, list, delete and cost query in the test suite.
-- RESULT_BULLET
+- Measured noisy-neighbour effects with a paired benchmark (10 blocks, 9,000 requests from the quiet tenant, none failed). Found that per-tenant quotas cut a flood's accepted work but did not reduce latency when the model was instant, and helped by about 135 ms at p95 with a simulated 300 ms model.

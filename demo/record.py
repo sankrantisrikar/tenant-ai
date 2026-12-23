@@ -12,6 +12,7 @@ It refuses to run with uncommitted code, so the commit in the replay is the code
 from __future__ import annotations
 
 import json
+import logging
 import shutil
 import subprocess
 import tempfile
@@ -86,6 +87,7 @@ def encode(video: Path) -> None:
 def main() -> None:
     if git("status", "--porcelain", "--", "app", "demo", "scripts", "sql", "bench"):
         raise SystemExit("Commit your code first, so the recording can name the commit it shows.")
+    logging.getLogger("mtai").setLevel(logging.ERROR)
     MEDIA.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as folder, postgres_demo() as app, served(app) as url, sync_playwright() as p:
         browser = p.chromium.launch()

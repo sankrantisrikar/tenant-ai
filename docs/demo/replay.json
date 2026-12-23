@@ -1,0 +1,880 @@
+{
+ "recorded_at": "2026-12-23T19:05:34+00:00",
+ "commit": "354bd27",
+ "start": {
+  "database": "postgres",
+  "quota": {
+   "burst": 12,
+   "per_minute": 30
+  },
+  "tenants": {
+   "alder": {
+    "id": "tenant_alder",
+    "token": "removed from the recording",
+    "notes": [
+     {
+      "id": "cb57f3b68e614f2a8d7e8e42af3bb97a",
+      "title": "Renewal call notes"
+     },
+     {
+      "id": "28d9673e851242c1bf69b745f4e14d6f",
+      "title": "Support summary"
+     }
+    ]
+   },
+   "birch": {
+    "id": "tenant_birch",
+    "token": "removed from the recording",
+    "notes": [
+     {
+      "id": "e1cc4e6394f14dafae8248ce29856876",
+      "title": "Onboarding checklist"
+     },
+     {
+      "id": "c1c20ce096b94dbd8bd115547881f253",
+      "title": "Vendor notes"
+     }
+    ]
+   }
+  }
+ },
+ "frames": [
+  {
+   "quota": {
+    "alder": 12,
+    "birch": 12
+   },
+   "sent": {
+    "alder": [],
+    "birch": []
+   },
+   "answers": {},
+   "centre": {
+    "kind": "intro"
+   }
+  },
+  {
+   "quota": {
+    "alder": 11,
+    "birch": 11
+   },
+   "sent": {
+    "alder": [
+     200
+    ],
+    "birch": [
+     200
+    ]
+   },
+   "answers": {
+    "alder": {
+     "question": "When is the renewal due?",
+     "text": "The Alder renewal is due on 14 March. The buyer asked for a 12 month term.",
+     "hidden": {
+      "CARD": 1,
+      "EMAIL": 1,
+      "PHONE": 1
+     }
+    },
+    "birch": {
+     "question": "Who do we contact for the schedule?",
+     "text": "Contact sam.ortiz@birch.example for the schedule.",
+     "hidden": {
+      "GOVID": 1,
+      "EMAIL": 1
+     }
+    }
+   },
+   "centre": {
+    "kind": "answers",
+    "tenants": [
+     "alder",
+     "birch"
+    ],
+    "answers": {
+     "alder": {
+      "question": "When is the renewal due?",
+      "text": "The Alder renewal is due on 14 March. The buyer asked for a 12 month term.",
+      "hidden": {
+       "CARD": 1,
+       "EMAIL": 1,
+       "PHONE": 1
+      }
+     },
+     "birch": {
+      "question": "Who do we contact for the schedule?",
+      "text": "Contact sam.ortiz@birch.example for the schedule.",
+      "hidden": {
+       "GOVID": 1,
+       "EMAIL": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "quota": {
+    "alder": 11,
+    "birch": 12
+   },
+   "sent": {
+    "alder": [
+     200,
+     404
+    ],
+    "birch": [
+     200
+    ]
+   },
+   "answers": {},
+   "centre": {
+    "kind": "peek",
+    "tenant": "alder",
+    "note": "Onboarding checklist",
+    "status": 404,
+    "layers": {
+     "token": "passed",
+     "quota": "passed",
+     "filter": "stopped",
+     "policy": "also on"
+    },
+    "statement": {
+     "sql": "SELECT * FROM documents WHERE tenant_id = ? AND id = ?",
+     "rows": 0
+    }
+   }
+  },
+  {
+   "quota": {
+    "alder": 11,
+    "birch": 12
+   },
+   "sent": {
+    "alder": [
+     200,
+     404,
+     404
+    ],
+    "birch": [
+     200
+    ]
+   },
+   "answers": {},
+   "centre": {
+    "kind": "peek",
+    "tenant": "alder",
+    "note": "Onboarding checklist",
+    "status": 404,
+    "layers": {
+     "token": "passed",
+     "quota": "passed",
+     "filter": "removed",
+     "policy": "stopped"
+    },
+    "statement": {
+     "sql": "SELECT * FROM documents WHERE CAST(? AS TEXT) IS NOT NULL AND id = ?",
+     "rows": 0
+    }
+   }
+  },
+  {
+   "quota": {
+    "alder": 0,
+    "birch": 4
+   },
+   "sent": {
+    "alder": [
+     200,
+     404,
+     404,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     429,
+     429,
+     429,
+     200,
+     200,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429
+    ],
+    "birch": [
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200
+    ]
+   },
+   "answers": {},
+   "centre": {
+    "kind": "flood",
+    "tenant": "alder",
+    "totals": {
+     "alder": {
+      "answered": 12,
+      "refused": 28
+     },
+     "birch": {
+      "answered": 8,
+      "refused": 0
+     }
+    }
+   },
+   "events": [
+    {
+     "who": "alder",
+     "status": 200,
+     "at": 45
+    },
+    {
+     "who": "birch",
+     "status": 200,
+     "at": 48
+    },
+    {
+     "who": "alder",
+     "status": 200,
+     "at": 49
+    },
+    {
+     "who": "alder",
+     "status": 200,
+     "at": 51
+    },
+    {
+     "who": "alder",
+     "status": 200,
+     "at": 51
+    },
+    {
+     "who": "alder",
+     "status": 200,
+     "at": 54
+    },
+    {
+     "who": "alder",
+     "status": 200,
+     "at": 69
+    },
+    {
+     "who": "alder",
+     "status": 200,
+     "at": 72
+    },
+    {
+     "who": "birch",
+     "status": 200,
+     "at": 74
+    },
+    {
+     "who": "alder",
+     "status": 200,
+     "at": 76
+    },
+    {
+     "who": "alder",
+     "status": 200,
+     "at": 76
+    },
+    {
+     "who": "alder",
+     "status": 200,
+     "at": 79
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 86
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 88
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 88
+    },
+    {
+     "who": "alder",
+     "status": 200,
+     "at": 93
+    },
+    {
+     "who": "birch",
+     "status": 200,
+     "at": 95
+    },
+    {
+     "who": "alder",
+     "status": 200,
+     "at": 98
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 100
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 101
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 103
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 107
+    },
+    {
+     "who": "birch",
+     "status": 200,
+     "at": 109
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 110
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 113
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 114
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 120
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 121
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 122
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 122
+    },
+    {
+     "who": "birch",
+     "status": 200,
+     "at": 123
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 131
+    },
+    {
+     "who": "birch",
+     "status": 200,
+     "at": 133
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 135
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 135
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 135
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 135
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 147
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 148
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 148
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 149
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 150
+    },
+    {
+     "who": "birch",
+     "status": 200,
+     "at": 157
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 159
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 159
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 160
+    },
+    {
+     "who": "alder",
+     "status": 429,
+     "at": 160
+    },
+    {
+     "who": "birch",
+     "status": 200,
+     "at": 163
+    }
+   ]
+  },
+  {
+   "quota": {
+    "alder": 6,
+    "birch": 10
+   },
+   "sent": {
+    "alder": [
+     200,
+     404,
+     404,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     429,
+     429,
+     429,
+     200,
+     200,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429
+    ],
+    "birch": [
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200
+    ]
+   },
+   "answers": {},
+   "centre": {
+    "kind": "ledger",
+    "ledger": {
+     "alder": {
+      "answered": 13,
+      "over_quota": 28,
+      "not_found": 2,
+      "median_ms": 16.9,
+      "tokens_estimated": 3094,
+      "cost_estimated": 0.004082
+     },
+     "birch": {
+      "answered": 9,
+      "over_quota": 0,
+      "not_found": 0,
+      "median_ms": 14.9,
+      "tokens_estimated": 2070,
+      "cost_estimated": 0.002394
+     }
+    }
+   }
+  },
+  {
+   "quota": {
+    "alder": 6,
+    "birch": 10
+   },
+   "sent": {
+    "alder": [
+     200,
+     404,
+     404,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     429,
+     429,
+     429,
+     200,
+     200,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429,
+     429
+    ],
+    "birch": [
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200
+    ]
+   },
+   "answers": {},
+   "centre": {
+    "kind": "measured"
+   }
+  }
+ ],
+ "measured": {
+  "postgres-slow-model": {
+   "machine": "Apple M4, 2026-12-23",
+   "model": "stub (offline), 300 ms of simulated model time",
+   "conditions": {
+    "alone": {
+     "birch_requests": 1000,
+     "birch_success_rate": 1,
+     "birch_p50_ms": 322.8,
+     "birch_p95_ms": 329.5,
+     "birch_p95_ms_by_block": [
+      328.2,
+      333.3,
+      329.3,
+      333.2,
+      331,
+      328.7,
+      330.2,
+      326.8,
+      327.8,
+      328
+     ],
+     "alder_attempts_per_second": 0,
+     "alder_accepted_per_second": 0,
+     "alder_by_status": {}
+    },
+    "flood_with_quota": {
+     "birch_requests": 1000,
+     "birch_success_rate": 1,
+     "birch_p50_ms": 364.7,
+     "birch_p95_ms": 493.8,
+     "birch_p95_ms_by_block": [
+      483.4,
+      478.5,
+      543.5,
+      532.2,
+      543.3,
+      540.2,
+      559.9,
+      482.3,
+      538,
+      533.6
+     ],
+     "alder_attempts_per_second": 1238,
+     "alder_accepted_per_second": 48,
+     "alder_by_status": {
+      "200": 2386,
+      "429": 59528
+     }
+    },
+    "flood_without_quota": {
+     "birch_requests": 1000,
+     "birch_success_rate": 1,
+     "birch_p50_ms": 559.2,
+     "birch_p95_ms": 661.6,
+     "birch_p95_ms_by_block": [
+      665.8,
+      660.6,
+      663,
+      665.8,
+      664.9,
+      660.5,
+      640.5,
+      649.4,
+      688,
+      669.3
+     ],
+     "alder_attempts_per_second": 112,
+     "alder_accepted_per_second": 112,
+     "alder_by_status": {
+      "200": 5612
+     }
+    }
+   }
+  },
+  "postgres": {
+   "machine": "Apple M4, 2026-12-23",
+   "model": "stub (offline), 0 ms of simulated model time",
+   "conditions": {
+    "alone": {
+     "birch_requests": 1000,
+     "birch_success_rate": 1,
+     "birch_p50_ms": 13.7,
+     "birch_p95_ms": 23.2,
+     "birch_p95_ms_by_block": [
+      19,
+      15.2,
+      14.7,
+      15.9,
+      24.5,
+      24.4,
+      25.4,
+      15.5,
+      53.4,
+      19.5
+     ],
+     "alder_attempts_per_second": 0,
+     "alder_accepted_per_second": 0,
+     "alder_by_status": {}
+    },
+    "flood_with_quota": {
+     "birch_requests": 1000,
+     "birch_success_rate": 1,
+     "birch_p50_ms": 24.1,
+     "birch_p95_ms": 40,
+     "birch_p95_ms_by_block": [
+      55.5,
+      97.6,
+      36.3,
+      29.1,
+      34.7,
+      31.1,
+      32.4,
+      30,
+      32.3,
+      40.3
+     ],
+     "alder_attempts_per_second": 1237,
+     "alder_accepted_per_second": 48,
+     "alder_by_status": {
+      "200": 2388,
+      "429": 59478
+     }
+    },
+    "flood_without_quota": {
+     "birch_requests": 1000,
+     "birch_success_rate": 1,
+     "birch_p50_ms": 26.7,
+     "birch_p95_ms": 37.7,
+     "birch_p95_ms_by_block": [
+      41.1,
+      34.7,
+      47,
+      36.8,
+      33,
+      33.4,
+      32.8,
+      35.7,
+      39.2,
+      34.3
+     ],
+     "alder_attempts_per_second": 621,
+     "alder_accepted_per_second": 621,
+     "alder_by_status": {
+      "200": 31031
+     }
+    }
+   }
+  },
+  "sqlite": {
+   "machine": "Apple M4, 2026-12-23",
+   "model": "stub (offline), 0 ms of simulated model time",
+   "conditions": {
+    "alone": {
+     "birch_requests": 1000,
+     "birch_success_rate": 1,
+     "birch_p50_ms": 13.6,
+     "birch_p95_ms": 16.7,
+     "birch_p95_ms_by_block": [
+      16.5,
+      16.1,
+      16.2,
+      18,
+      16.3,
+      16.8,
+      15.8,
+      16.2,
+      17,
+      14.4
+     ],
+     "alder_attempts_per_second": 0,
+     "alder_accepted_per_second": 0,
+     "alder_by_status": {}
+    },
+    "flood_with_quota": {
+     "birch_requests": 1000,
+     "birch_success_rate": 1,
+     "birch_p50_ms": 14.2,
+     "birch_p95_ms": 55.5,
+     "birch_p95_ms_by_block": [
+      25,
+      90.7,
+      35.2,
+      20.6,
+      26.5,
+      35.3,
+      86.1,
+      21.8,
+      49.7,
+      54.3
+     ],
+     "alder_attempts_per_second": 1627,
+     "alder_accepted_per_second": 48,
+     "alder_by_status": {
+      "200": 2390,
+      "429": 78970
+     }
+    },
+    "flood_without_quota": {
+     "birch_requests": 1000,
+     "birch_success_rate": 1,
+     "birch_p50_ms": 16.7,
+     "birch_p95_ms": 39.5,
+     "birch_p95_ms_by_block": [
+      33.9,
+      22.1,
+      89.8,
+      28,
+      28.1,
+      37.1,
+      32.9,
+      37.2,
+      36.9,
+      32.1
+     ],
+     "alder_attempts_per_second": 1044,
+     "alder_accepted_per_second": 1044,
+     "alder_by_status": {
+      "200": 52187
+     }
+    }
+   }
+  }
+ }
+}

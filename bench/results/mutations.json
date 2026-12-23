@@ -1,8 +1,8 @@
 {
   "machine": {
-    "date": "2026-12-23T18:39:12+00:00",
-    "commit": "21b2fd5",
-    "uncommitted_code": true,
+    "date": "2026-12-23T19:09:22+00:00",
+    "commit": "354bd27",
+    "uncommitted_code": false,
     "cpu": "Apple M4",
     "cores": 10,
     "system": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
@@ -13,9 +13,9 @@
       "psycopg": "3.3.11"
     },
     "load_average_at_start": [
-      2.99,
-      3.07,
-      3.35
+      8.23,
+      5.8,
+      4.82
     ]
   },
   "control_passed": true,
@@ -26,7 +26,7 @@
       "fault": "filter missing when reading one note",
       "file": "app/db.py",
       "caught": true,
-      "failing_tests": 69
+      "failing_tests": 8
     },
     {
       "fault": "filter missing when listing notes",
@@ -56,7 +56,7 @@
       "fault": "read policy allows every row",
       "file": "sql/postgres_rls.sql",
       "caught": true,
-      "failing_tests": 12
+      "failing_tests": 13
     },
     {
       "fault": "write policy allows every row",
@@ -68,7 +68,7 @@
       "fault": "policies do not cover the table owner",
       "file": "sql/postgres_rls.sql",
       "caught": true,
-      "failing_tests": 98
+      "failing_tests": 102
     },
     {
       "fault": "startup accepts any database role",
@@ -80,7 +80,7 @@
       "fault": "one quota shared by all tenants",
       "file": "app/auth.py",
       "caught": true,
-      "failing_tests": 4
+      "failing_tests": 6
     },
     {
       "fault": "token signature not verified",
