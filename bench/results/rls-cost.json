@@ -1,0 +1,52 @@
+{
+  "machine": {
+    "date": "2026-12-23T18:47:34+00:00",
+    "commit": "b5391d6",
+    "uncommitted_code": false,
+    "cpu": "Apple M4",
+    "cores": 10,
+    "system": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.5",
+    "packages": {
+      "fastapi": "0.168.1",
+      "uvicorn": "0.54.0",
+      "psycopg": "3.3.11"
+    },
+    "load_average_at_start": [
+      7.16,
+      4.34,
+      3.63
+    ],
+    "load_average_at_end": [
+      6.37,
+      4.39,
+      3.67
+    ]
+  },
+  "tenants": 100,
+  "notes_per_tenant": 100,
+  "blocks": 12,
+  "calls_per_block": 300,
+  "calls": {
+    "get one note": {
+      "filter_only_ms": 0.505,
+      "filter_and_rls_ms": 0.673,
+      "median_added_ms": 0.167,
+      "added_ms_range": [
+        -0.014,
+        0.179
+      ],
+      "paired_p_value": 0.0009765625
+    },
+    "list 20 notes": {
+      "filter_only_ms": 0.58,
+      "filter_and_rls_ms": 0.753,
+      "median_added_ms": 0.173,
+      "added_ms_range": [
+        0.17,
+        0.192
+      ],
+      "paired_p_value": 0.00048828125
+    }
+  }
+}

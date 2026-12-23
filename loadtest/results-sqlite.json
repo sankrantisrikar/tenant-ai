@@ -1,0 +1,73 @@
+{
+  "machine": {
+    "date": "2026-12-23T18:45:14+00:00",
+    "commit": "b5391d6",
+    "uncommitted_code": false,
+    "cpu": "Apple M4",
+    "cores": 10,
+    "system": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.5",
+    "packages": {
+      "fastapi": "0.168.1",
+      "uvicorn": "0.54.0",
+      "psycopg": "3.3.11"
+    },
+    "load_average_at_start": [
+      2.9,
+      2.77,
+      3.08
+    ],
+    "load_average_at_end": [
+      4.06,
+      3.06,
+      3.16
+    ]
+  },
+  "database": "sqlite",
+  "tool": "locust",
+  "model": "stub (deterministic, offline, no network call)",
+  "users": 16,
+  "duration_seconds": 58.3,
+  "requests": 28761,
+  "failures": 0,
+  "requests_per_second": 493.5,
+  "p50_latency_ms": 25,
+  "p95_latency_ms": 76,
+  "p99_latency_ms": 84,
+  "error_rate": 0.0,
+  "per_route": {
+    "/v1/ask": {
+      "requests": 7780,
+      "failures": 0,
+      "p50_ms": 25,
+      "p95_ms": 34
+    },
+    "/v1/documents": {
+      "requests": 7850,
+      "failures": 0,
+      "p50_ms": 68,
+      "p95_ms": 82
+    },
+    "/v1/documents/{doc_id}": {
+      "requests": 5315,
+      "failures": 0,
+      "p50_ms": 11,
+      "p95_ms": 19
+    },
+    "/v1/summarize": {
+      "requests": 5182,
+      "failures": 0,
+      "p50_ms": 25,
+      "p95_ms": 34
+    },
+    "POST /v1/documents": {
+      "requests": 2634,
+      "failures": 0,
+      "p50_ms": 16,
+      "p95_ms": 27
+    }
+  },
+  "usage_rows": 28768,
+  "error_log_lines": 0,
+  "notes": "One service process. Locust ran on the same machine. Quota raised to avoid 429s. Traces written to a file."
+}

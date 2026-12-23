@@ -1,0 +1,130 @@
+{
+  "machine": {
+    "date": "2026-12-23T18:48:04+00:00",
+    "commit": "b5391d6",
+    "uncommitted_code": false,
+    "cpu": "Apple M4",
+    "cores": 10,
+    "system": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.5",
+    "packages": {
+      "fastapi": "0.168.1",
+      "uvicorn": "0.54.0",
+      "psycopg": "3.3.11"
+    },
+    "load_average_at_start": [
+      5.94,
+      4.33,
+      3.66
+    ],
+    "load_average_at_end": [
+      4.38,
+      4.04,
+      3.68
+    ]
+  },
+  "database": "sqlite",
+  "model": "stub (offline), 0 ms of simulated model time",
+  "setup": {
+    "blocks": 10,
+    "seconds_per_condition": 5,
+    "birch_per_second": 20,
+    "alder_connections": 16,
+    "quota_per_minute": "2400",
+    "quota_burst": "40",
+    "service_processes": 1,
+    "clients": "same machine, one process per tenant"
+  },
+  "conditions": {
+    "alone": {
+      "birch_requests": 1000,
+      "birch_success_rate": 1.0,
+      "birch_p50_ms": 13.6,
+      "birch_p95_ms": 16.7,
+      "birch_p95_ms_by_block": [
+        16.5,
+        16.1,
+        16.2,
+        18.0,
+        16.3,
+        16.8,
+        15.8,
+        16.2,
+        17.0,
+        14.4
+      ],
+      "alder_attempts_per_second": 0,
+      "alder_accepted_per_second": 0,
+      "alder_by_status": {}
+    },
+    "flood_with_quota": {
+      "birch_requests": 1000,
+      "birch_success_rate": 1.0,
+      "birch_p50_ms": 14.2,
+      "birch_p95_ms": 55.5,
+      "birch_p95_ms_by_block": [
+        25.0,
+        90.7,
+        35.2,
+        20.6,
+        26.5,
+        35.3,
+        86.1,
+        21.8,
+        49.7,
+        54.3
+      ],
+      "alder_attempts_per_second": 1627,
+      "alder_accepted_per_second": 48,
+      "alder_by_status": {
+        "200": 2390,
+        "429": 78970
+      }
+    },
+    "flood_without_quota": {
+      "birch_requests": 1000,
+      "birch_success_rate": 1.0,
+      "birch_p50_ms": 16.7,
+      "birch_p95_ms": 39.5,
+      "birch_p95_ms_by_block": [
+        33.9,
+        22.1,
+        89.8,
+        28.0,
+        28.1,
+        37.1,
+        32.9,
+        37.2,
+        36.9,
+        32.1
+      ],
+      "alder_attempts_per_second": 1044,
+      "alder_accepted_per_second": 1044,
+      "alder_by_status": {
+        "200": 52187
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "from": "alone",
+      "to": "flood_with_quota",
+      "median_change_in_birch_p95_ms": 18.8,
+      "range_ms": [
+        2.6,
+        74.6
+      ],
+      "paired_p_value": 0.001953125
+    },
+    {
+      "from": "flood_with_quota",
+      "to": "flood_without_quota",
+      "median_change_in_birch_p95_ms": 1.7,
+      "range_ms": [
+        -68.6,
+        54.6
+      ],
+      "paired_p_value": 0.5546875
+    }
+  ]
+}

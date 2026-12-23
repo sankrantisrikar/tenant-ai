@@ -1,5 +1,3 @@
-# NOT RUN HERE: this workflow has never executed on GitHub Actions.
-# The same two commands (ruff, pytest) were run locally and passed.
 name: ci
 on:
   push:
@@ -8,7 +6,32 @@ on:
 permissions:
   contents: read
 jobs:
-  lint-and-test:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      TEST_POSTGRES_URL: postgresql://postgres:ci-only@127.0.0.1:5432/postgres
+      REQUIRE_POSTGRES: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - name: Result tables in the docs match the result files
+        run: python scripts/result_tables.py --check
+      - run: python -m pytest -q -rs --ignore=tests/test_browser.py
+
+  browser:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,13 +39,28 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
+          cache-dependency-path: requirements*.txt
       - run: pip install -r requirements-dev.txt
-      - run: ruff check .
-      - run: pytest -q
+      - run: playwright install --with-deps chromium
+      - run: python -m pytest -q -rs tests/test_browser.py
+        env:
+          REQUIRE_BROWSER: "1"
 
-  docker:
+  mutation:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build the Docker image
-        run: docker build -t tenant-safe-ai-service .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: python scripts/mutation_check.py
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image, start the stack, attack it, remove it
+        run: scripts/compose_check.sh
