@@ -56,3 +56,21 @@ Reasons:
 - If a tenant requires its own encryption key, residency or restore schedule: move that tenant to Option 3.
 - If the tenant count grows to where one tenant's load affects the others: consider partitioning by tenant or splitting large tenants out.
 - If per-document permissions inside a tenant are needed: the role model here is not enough.
+
+# Upgrade design, 2026-12-24
+
+Written before the code for the `upgrade/tenant-ai` branch. The builder rules replaced the "wait for approval" step, so this section is the design record.
+
+**Central idea.** Two independent layers keep tenants apart. The application adds a tenant filter to every query. PostgreSQL row-level security (RLS) refuses the rows even when that filter is missing. The project should prove the second layer works alone, not only say so.
+
+**Baseline.** 93 tests pass on a clean install of commit `43569a2`. They run on SQLite only. The RLS file had never been executed.
+
+**Milestones**
+
+1. PostgreSQL adapter, and every HTTP test on both databases.
+2. Attacks on the second layer: filter removed, reused pooled connection, wrong database role.
+3. Close the open findings: `/metrics`, the public development key, compose, Terraform.
+4. Measurements: quota contention, load test on this Mac, cost of RLS.
+5. Two-tenant demo page, recording, replay, documentation.
+
+**Out of scope.** Routing between models, provider failover and caching belong to the later LLM Gateway project. There is no cache here, so there are no cache isolation tests. No cloud deployment. No real customer data.
