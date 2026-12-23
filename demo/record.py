@@ -34,7 +34,7 @@ from scripts.running_service import free_port
 ROOT = Path(__file__).resolve().parent.parent
 MEDIA, REPLAY, STATIC = ROOT / "docs" / "media", ROOT / "docs" / "demo", ROOT / "demo" / "static"
 SIZE = {"width": 1366, "height": 850}
-READ_SECONDS = [8, 11, 12, 12, 12, 11, 12]  # time to read each step before the next click
+READ_SECONDS = [7, 10, 11, 11, 11, 10, 11]  # time to read each step before the next click
 
 
 @contextmanager
